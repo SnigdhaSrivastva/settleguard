@@ -46,6 +46,7 @@ dependencies {
 
     // Security: Kerberos / SPNEGO and SiteMinder-style header pre-authentication
     implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.security.kerberos:spring-security-kerberos-core:$kerberosVersion")
     implementation("org.springframework.security.kerberos:spring-security-kerberos-web:$kerberosVersion")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
