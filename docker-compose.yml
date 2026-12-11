@@ -1,4 +1,4 @@
-# Local infrastructure for the Payments Gateway Lab.
+# Local infrastructure for SettleGuard.
 #   docker compose up -d                      -> DB2, RabbitMQ, Kafka, Schema Registry
 #   docker compose --profile kerberos up -d   -> also starts a Kerberos KDC (EXAMPLE.COM)
 # DB2 takes a few minutes on first start (it creates the PAYDB database).
@@ -6,7 +6,7 @@
 services:
   db2:
     image: icr.io/db2_community/db2:11.5.9.0
-    container_name: pgl-db2
+    container_name: sg-db2
     privileged: true
     environment:
       LICENSE: accept
@@ -22,14 +22,14 @@ services:
 
   rabbitmq:
     image: rabbitmq:3.13-management
-    container_name: pgl-rabbitmq
+    container_name: sg-rabbitmq
     ports:
       - "5672:5672"
       - "15672:15672"   # management UI: http://localhost:15672 (guest/guest)
 
   kafka:
     image: confluentinc/cp-kafka:7.6.1
-    container_name: pgl-kafka
+    container_name: sg-kafka
     ports:
       - "9092:9092"
     environment:
@@ -49,7 +49,7 @@ services:
 
   schema-registry:
     image: confluentinc/cp-schema-registry:7.6.1
-    container_name: pgl-schema-registry
+    container_name: sg-schema-registry
     depends_on:
       - kafka
     ports:
@@ -62,7 +62,7 @@ services:
   kdc:
     profiles: ["kerberos"]
     build: ./infra/kerberos
-    container_name: pgl-kdc
+    container_name: sg-kdc
     ports:
       - "88:88/udp"
       - "88:88/tcp"

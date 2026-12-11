@@ -6,9 +6,9 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 @SpringBootApplication
 @ConfigurationPropertiesScan
-public class PaymentsGatewayApplication {
+public class SettleGuardApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(PaymentsGatewayApplication.class, args);
+        SpringApplication.run(SettleGuardApplication.class, args);
     }
 }

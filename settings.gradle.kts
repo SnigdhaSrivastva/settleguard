@@ -1,1 +1,1 @@
-rootProject.name = "payments-gateway-lab"
+rootProject.name = "settleguard"

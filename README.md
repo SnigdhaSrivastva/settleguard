@@ -1,6 +1,6 @@
-# Payments Gateway Lab
+# SettleGuard
 
-[![build](https://github.com/SnigdhaSrivastva/payments-gateway-lab/actions/workflows/build.yml/badge.svg)](https://github.com/SnigdhaSrivastva/payments-gateway-lab/actions/workflows/build.yml)
+[![build](https://github.com/SnigdhaSrivastva/settleguard/actions/workflows/build.yml/badge.svg)](https://github.com/SnigdhaSrivastva/settleguard/actions/workflows/build.yml)
 
 A small payments service in **Java 21** and **Spring Boot 3**, built to practise the integration stack common in banking systems: **IBM DB2**, **REST and contract-first SOAP**, **RabbitMQ**, **Confluent Kafka with Avro and Schema Registry**, **Kerberos/SPNEGO** single sign-on, **SiteMinder-style** header pre-authentication, and an **AngularJS** dashboard. Built with **Gradle**.
 
@@ -76,7 +76,7 @@ docker compose up -d          # DB2, RabbitMQ, Kafka (KRaft), Schema Registry
 ./gradlew bootRun             # starts on http://localhost:8080 in basic-auth mode
 ```
 
-DB2 needs a few minutes the first time while it creates the `PAYDB` database (`docker logs -f pgl-db2` shows "Setup has completed"). Open http://localhost:8080 for the dashboard. In basic mode the users are `alice` (operator) and `bob` (operator and approver), password `changeit` (set `DEMO_PASSWORD` to change it).
+DB2 needs a few minutes the first time while it creates the `PAYDB` database (`docker logs -f sg-db2` shows "Setup has completed"). Open http://localhost:8080 for the dashboard. In basic mode the users are `alice` (operator) and `bob` (operator and approver), password `changeit` (set `DEMO_PASSWORD` to change it).
 
 ### REST
 
@@ -114,7 +114,7 @@ An unknown reference comes back as a SOAP `Client` fault.
 - **RabbitMQ:** http://localhost:15672 (guest/guest) shows the `payments.notifications` exchange, the email queue and its `.dlq`.
 - **Kafka:** the app log shows `Ledger received payment ...` for every event. To read the topic directly:
   ```bash
-  docker exec -it pgl-schema-registry kafka-avro-console-consumer \
+  docker exec -it sg-schema-registry kafka-avro-console-consumer \
     --bootstrap-server kafka:29092 --topic payments.events.v1 --from-beginning \
     --property schema.registry.url=http://localhost:8081
   ```

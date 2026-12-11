@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: payments-gateway-lab
+    name: settleguard
 
   # ---- IBM DB2 (Db2 Community Edition in docker-compose) ----
   datasource:
