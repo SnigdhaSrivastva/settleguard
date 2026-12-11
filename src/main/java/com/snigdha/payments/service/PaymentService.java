@@ -2,7 +2,10 @@ package com.snigdha.payments.service;
 
 import com.snigdha.payments.domain.Payment;
 import com.snigdha.payments.domain.PaymentStatus;
+import com.snigdha.payments.domain.RiskLevel;
 import com.snigdha.payments.events.PaymentStatusChanged;
+import com.snigdha.payments.fraud.FraudAssessment;
+import com.snigdha.payments.fraud.FraudRiskScorer;
 import com.snigdha.payments.repository.PaymentRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -15,9 +18,9 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Core payment use cases. Status changes are published as Spring application events;
- * listeners forward them to Kafka and RabbitMQ only after the DB2 transaction commits,
- * so downstream systems never hear about a payment that was rolled back.
+ * Core payment use cases. Every status change raises a {@link PaymentStatusChanged} event;
+ * the outbox writer stores it in the same DB2 transaction, and the outbox relay publishes it
+ * to Kafka and RabbitMQ afterwards. New payments are fraud-scored before they are saved.
  */
 @Service
 public class PaymentService {
@@ -27,10 +30,13 @@ public class PaymentService {
 
     private final PaymentRepository repository;
     private final ApplicationEventPublisher events;
+    private final FraudRiskScorer fraudScorer;
 
-    public PaymentService(PaymentRepository repository, ApplicationEventPublisher events) {
+    public PaymentService(PaymentRepository repository, ApplicationEventPublisher events,
+                          FraudRiskScorer fraudScorer) {
         this.repository = repository;
         this.events = events;
+        this.fraudScorer = fraudScorer;
     }
 
     /**
@@ -50,14 +56,23 @@ public class PaymentService {
             return original;
         }
 
-        Payment payment = repository.save(Payment.initiate(
+        FraudAssessment risk = fraudScorer.assess(command);
+        Payment payment = Payment.initiate(
                 idempotencyKey,
                 command.debtorAccount(),
                 command.creditorAccount(),
                 command.amount(),
                 command.currency(),
-                user));
+                user);
+        payment.applyRiskAssessment(risk.score(), risk.level(), risk.reasonsAsText());
+        payment = repository.save(payment);
         events.publishEvent(PaymentStatusChanged.from(payment, null));
+
+        if (risk.level() == RiskLevel.HIGH) {
+            // Stop it before any approver can release it; the reason codes explain why
+            return transition(payment, PaymentStatus.REJECTED,
+                    "Auto-rejected: fraud risk score " + risk.score() + " (" + risk.reasonsAsText() + ")");
+        }
         return payment;
     }
 

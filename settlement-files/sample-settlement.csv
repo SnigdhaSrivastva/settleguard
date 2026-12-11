@@ -1,0 +1,4 @@
+reference,amount,currency,status
+replace-with-a-settled-reference,250.00,USD,SETTLED
+replace-with-another-reference,99.99,USD,SETTLED
+not-in-our-ledger-0001,500.00,USD,SETTLED

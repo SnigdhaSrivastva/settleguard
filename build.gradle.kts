@@ -32,6 +32,9 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     runtimeOnly("com.ibm.db2:jcc")
 
+    // Batch: nightly settlement reconciliation
+    implementation("org.springframework.boot:spring-boot-starter-batch")
+
     // SOAP: contract-first Spring Web Services with JAXB
     implementation("org.springframework.boot:spring-boot-starter-web-services")
     implementation("wsdl4j:wsdl4j")

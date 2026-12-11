@@ -58,6 +58,13 @@ spring:
   webservices:
     path: /ws
 
+  # ---- Spring Batch ----
+  batch:
+    job:
+      enabled: false          # jobs run on the nightly schedule or via the API, not at startup
+    jdbc:
+      initialize-schema: never  # BatchSchemaConfig creates the DB2 metadata tables
+
 management:
   endpoints:
     web:
@@ -65,6 +72,15 @@ management:
         include: health,info
 
 app:
+  outbox:
+    poll-interval-ms: 2000
+    max-attempts: 10
+  fraud:
+    medium-threshold: 40      # score 40-74: flagged for the approver
+    high-threshold: 75        # score 75+: auto-rejected
+  recon:
+    input-dir: ${RECON_INPUT_DIR:settlement-files}
+    cron: "0 0 1 * * *"       # 01:00 UTC, for the previous day
   kafka:
     payment-events-topic: payments.events.v1
   rabbit:

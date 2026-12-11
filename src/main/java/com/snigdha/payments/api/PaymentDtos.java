@@ -39,6 +39,9 @@ public final class PaymentDtos {
             String currency,
             String status,
             String statusReason,
+            Integer riskScore,
+            String riskLevel,
+            String riskReasons,
             String createdBy,
             Instant createdAt,
             Instant updatedAt) {
@@ -52,6 +55,9 @@ public final class PaymentDtos {
                     p.getCurrency(),
                     p.getStatus().name(),
                     p.getStatusReason(),
+                    p.getRiskScore(),
+                    p.getRiskLevel() == null ? null : p.getRiskLevel().name(),
+                    p.getRiskReasons(),
                     p.getCreatedBy(),
                     p.getCreatedAt(),
                     p.getUpdatedAt());

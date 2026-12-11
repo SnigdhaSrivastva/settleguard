@@ -2,7 +2,10 @@ package com.snigdha.payments.service;
 
 import com.snigdha.payments.domain.Payment;
 import com.snigdha.payments.domain.PaymentStatus;
+import com.snigdha.payments.domain.RiskLevel;
 import com.snigdha.payments.events.PaymentStatusChanged;
+import com.snigdha.payments.fraud.FraudAssessment;
+import com.snigdha.payments.fraud.FraudRiskScorer;
 import com.snigdha.payments.repository.PaymentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -20,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -32,6 +37,9 @@ class PaymentServiceTest {
     @Mock
     ApplicationEventPublisher events;
 
+    @Mock
+    FraudRiskScorer fraudScorer;
+
     PaymentService service;
 
     final NewPaymentCommand command =
@@ -39,8 +47,10 @@ class PaymentServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new PaymentService(repository, events);
+        service = new PaymentService(repository, events, fraudScorer);
         lenient().when(repository.save(any(Payment.class))).thenAnswer(inv -> inv.getArgument(0));
+        lenient().when(fraudScorer.assess(any()))
+                .thenReturn(new FraudAssessment(8, RiskLevel.LOW, List.of("NEW_BENEFICIARY")));
     }
 
     @Test
@@ -134,5 +144,30 @@ class PaymentServiceTest {
     void unknownReferenceIsNotFound() {
         when(repository.findByReference("nope")).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.get("nope")).isInstanceOf(PaymentNotFoundException.class);
+    }
+
+    @Test
+    void storesTheRiskAssessmentOnTheNewPayment() {
+        when(repository.findByIdempotencyKey("key-1")).thenReturn(Optional.empty());
+
+        Payment payment = service.initiate(command, "key-1", "alice");
+
+        assertThat(payment.getRiskScore()).isEqualTo(8);
+        assertThat(payment.getRiskLevel()).isEqualTo(RiskLevel.LOW);
+        assertThat(payment.getRiskReasons()).isEqualTo("NEW_BENEFICIARY");
+    }
+
+    @Test
+    void highRiskPaymentIsAutoRejectedWithReasons() {
+        when(repository.findByIdempotencyKey("key-9")).thenReturn(Optional.empty());
+        when(fraudScorer.assess(any()))
+                .thenReturn(new FraudAssessment(91, RiskLevel.HIGH, List.of("AMOUNT_SPIKE", "NEW_BENEFICIARY")));
+
+        Payment payment = service.initiate(command, "key-9", "alice");
+
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.REJECTED);
+        assertThat(payment.getStatusReason()).contains("91").contains("AMOUNT_SPIKE");
+        // One event for creation, one for the rejection
+        verify(events, times(2)).publishEvent(any(PaymentStatusChanged.class));
     }
 }

@@ -46,7 +46,7 @@
             <thead>
             <tr>
                 <th>Reference</th><th>From</th><th>To</th><th class="num">Amount</th>
-                <th>Status</th><th>Created by</th><th>Actions</th>
+                <th>Status</th><th>Fraud risk</th><th>Created by</th><th>Actions</th>
             </tr>
             </thead>
             <tbody>
@@ -56,6 +56,9 @@
                 <td>{{ p.creditorAccount }}</td>
                 <td class="num">{{ p.amount | number: 2 }} {{ p.currency }}</td>
                 <td><span class="status {{ p.status | lowercase }}">{{ p.status }}</span></td>
+                <td>
+                    <span class="risk {{ p.riskLevel | lowercase }}" title="{{ p.riskReasons }}">{{ p.riskLevel }} {{ p.riskScore }}</span>
+                </td>
                 <td>{{ p.createdBy }}</td>
                 <td>
                     <button ng-if="p.status === 'PENDING'" ng-click="vm.act(p, 'authorize')">Authorize</button>
@@ -64,7 +67,7 @@
                             class="secondary" ng-click="vm.act(p, 'reject')">Reject</button>
                 </td>
             </tr>
-            <tr ng-if="!vm.payments.length"><td colspan="7" class="empty">No payments yet</td></tr>
+            <tr ng-if="!vm.payments.length"><td colspan="8" class="empty">No payments yet</td></tr>
             </tbody>
         </table>
     </section>

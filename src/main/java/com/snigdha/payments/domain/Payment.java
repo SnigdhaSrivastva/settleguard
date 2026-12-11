@@ -52,6 +52,16 @@ public class Payment {
     @Column(name = "STATUS_REASON", length = 255)
     private String statusReason;
 
+    @Column(name = "RISK_SCORE")
+    private Integer riskScore;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "RISK_LEVEL", length = 8)
+    private RiskLevel riskLevel;
+
+    @Column(name = "RISK_REASONS", length = 255)
+    private String riskReasons;
+
     @Column(name = "CREATED_BY", nullable = false, length = 128)
     private String createdBy;
 
@@ -86,6 +96,13 @@ public class Payment {
         return p;
     }
 
+    /** Records the fraud-risk assessment made when the payment was created. */
+    public void applyRiskAssessment(int score, RiskLevel level, String reasons) {
+        this.riskScore = score;
+        this.riskLevel = level;
+        this.riskReasons = reasons;
+    }
+
     /**
      * Moves the payment to the next status, enforcing the lifecycle rules.
      *
@@ -110,6 +127,9 @@ public class Payment {
     public String getCurrency() { return currency; }
     public PaymentStatus getStatus() { return status; }
     public String getStatusReason() { return statusReason; }
+    public Integer getRiskScore() { return riskScore; }
+    public RiskLevel getRiskLevel() { return riskLevel; }
+    public String getRiskReasons() { return riskReasons; }
     public String getCreatedBy() { return createdBy; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }

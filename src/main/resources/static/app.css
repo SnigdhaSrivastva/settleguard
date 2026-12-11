@@ -27,3 +27,7 @@ td button { margin-right: 4px; }
 .status.authorized { background: #dbeafe; color: #1e40af; }
 .status.settled { background: #dcfce7; color: #166534; }
 .status.rejected { background: #fde2e1; color: #b42318; }
+.risk { padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: help; }
+.risk.low { background: #e4e8ec; color: #3e4c59; }
+.risk.medium { background: #fff4d6; color: #8a5a00; }
+.risk.high { background: #fde2e1; color: #b42318; }
