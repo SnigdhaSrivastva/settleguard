@@ -1,0 +1,86 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: payments-gateway-lab
+
+  # ---- IBM DB2 (Db2 Community Edition in docker-compose) ----
+  datasource:
+    url: jdbc:db2://${DB2_HOST:localhost}:${DB2_PORT:50000}/${DB2_DB:PAYDB}
+    username: ${DB2_USER:db2inst1}
+    password: ${DB2_PASSWORD:Payments#Lab1}
+    driver-class-name: com.ibm.db2.jcc.DB2Driver
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Lab setting: Hibernate creates/updates the PAYMENT table. Use migrations in production.
+      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  # ---- RabbitMQ ----
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: 5672
+    username: ${RABBIT_USER:guest}
+    password: ${RABBIT_PASSWORD:guest}
+    listener:
+      simple:
+        # Retry a failing notification 3 times, then reject it so it goes to the DLQ
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+          multiplier: 2.0
+
+  # ---- Confluent Kafka + Schema Registry ----
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
+      auto-offset-reset: earliest
+    properties:
+      schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8081}
+
+  webservices:
+    path: /ws
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  kafka:
+    payment-events-topic: payments.events.v1
+  rabbit:
+    exchange: payments.notifications
+    notification-queue: payments.notifications.email
+  security:
+    # basic | siteminder | kerberos
+    mode: ${SECURITY_MODE:basic}
+    # Demo password for the local users alice and bob (basic mode only)
+    demo-password: ${DEMO_PASSWORD:changeit}
+    # Users who may authorize, settle and reject payments (siteminder and kerberos modes)
+    approvers: bob
+    siteminder:
+      # Only requests from these addresses may set SM_USER (the SSO agent / reverse proxy)
+      trusted-proxies: 127.0.0.1,0:0:0:0:0:0:0:1
+    kerberos:
+      service-principal: ${KERBEROS_PRINCIPAL:HTTP/localhost@EXAMPLE.COM}
+      keytab: ${KERBEROS_KEYTAB:infra/kerberos/keytabs/http.keytab}
+      debug: false

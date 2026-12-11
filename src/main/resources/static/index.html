@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="paymentsApp">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Payments Gateway Lab</title>
+    <link rel="stylesheet" href="app.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js"></script>
+    <script src="app.js"></script>
+</head>
+<body ng-controller="PaymentsController as vm">
+<header>
+    <h1>Payments Gateway Lab</h1>
+    <p>AngularJS dashboard over the Spring Boot REST API</p>
+</header>
+
+<main>
+    <section class="card">
+        <h2>New payment</h2>
+        <form name="newPayment" ng-submit="vm.create()" novalidate>
+            <label>Debtor account
+                <input ng-model="vm.form.debtorAccount" required ng-pattern="/^[A-Z0-9]+$/" maxlength="34">
+            </label>
+            <label>Creditor account
+                <input ng-model="vm.form.creditorAccount" required ng-pattern="/^[A-Z0-9]+$/" maxlength="34">
+            </label>
+            <label>Amount
+                <input type="number" ng-model="vm.form.amount" required min="0.01" step="0.01">
+            </label>
+            <label>Currency
+                <select ng-model="vm.form.currency" ng-options="c for c in vm.currencies"></select>
+            </label>
+            <button type="submit" ng-disabled="newPayment.$invalid || vm.busy">Create</button>
+        </form>
+        <p class="error" ng-if="vm.error">{{ vm.error }}</p>
+    </section>
+
+    <section class="card">
+        <div class="toolbar">
+            <h2>Payments</h2>
+            <select ng-model="vm.statusFilter" ng-change="vm.load()"
+                    ng-options="s as (s || 'All statuses') for s in vm.statuses"></select>
+            <button type="button" ng-click="vm.load()">Refresh</button>
+        </div>
+        <table>
+            <thead>
+            <tr>
+                <th>Reference</th><th>From</th><th>To</th><th class="num">Amount</th>
+                <th>Status</th><th>Created by</th><th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr ng-repeat="p in vm.payments track by p.reference">
+                <td class="mono">{{ p.reference | limitTo: 8 }}</td>
+                <td>{{ p.debtorAccount }}</td>
+                <td>{{ p.creditorAccount }}</td>
+                <td class="num">{{ p.amount | number: 2 }} {{ p.currency }}</td>
+                <td><span class="status {{ p.status | lowercase }}">{{ p.status }}</span></td>
+                <td>{{ p.createdBy }}</td>
+                <td>
+                    <button ng-if="p.status === 'PENDING'" ng-click="vm.act(p, 'authorize')">Authorize</button>
+                    <button ng-if="p.status === 'AUTHORIZED'" ng-click="vm.act(p, 'settle')">Settle</button>
+                    <button ng-if="p.status === 'PENDING' || p.status === 'AUTHORIZED'"
+                            class="secondary" ng-click="vm.act(p, 'reject')">Reject</button>
+                </td>
+            </tr>
+            <tr ng-if="!vm.payments.length"><td colspan="7" class="empty">No payments yet</td></tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

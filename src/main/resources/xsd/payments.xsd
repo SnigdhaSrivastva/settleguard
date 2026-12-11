@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Contract-first SOAP API: this schema is written first and the WSDL is generated
+  from it at /ws/payments.wsdl. Legacy and partner systems use it to check payment status.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:tns="http://snigdha.com/payments/soap"
+           targetNamespace="http://snigdha.com/payments/soap"
+           elementFormDefault="qualified">
+
+    <xs:element name="GetPaymentStatusRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="reference" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="GetPaymentStatusResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="reference" type="xs:string"/>
+                <xs:element name="status" type="tns:PaymentStatus"/>
+                <xs:element name="amount" type="xs:decimal"/>
+                <xs:element name="currency" type="xs:string"/>
+                <xs:element name="statusReason" type="xs:string" minOccurs="0"/>
+                <xs:element name="lastUpdated" type="xs:dateTime"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:simpleType name="PaymentStatus">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="PENDING"/>
+            <xs:enumeration value="AUTHORIZED"/>
+            <xs:enumeration value="SETTLED"/>
+            <xs:enumeration value="REJECTED"/>
+        </xs:restriction>
+    </xs:simpleType>
+</xs:schema>

@@ -1,0 +1,17 @@
+{
+  "type": "record",
+  "name": "PaymentEvent",
+  "namespace": "com.snigdha.payments.avro",
+  "doc": "Published to Kafka every time a payment is created or changes status. Registered in Confluent Schema Registry.",
+  "fields": [
+    { "name": "reference", "type": "string" },
+    { "name": "previousStatus", "type": ["null", "string"], "default": null },
+    { "name": "status", "type": "string" },
+    { "name": "amount", "type": { "type": "bytes", "logicalType": "decimal", "precision": 19, "scale": 4 } },
+    { "name": "currency", "type": "string" },
+    { "name": "debtorAccount", "type": "string" },
+    { "name": "creditorAccount", "type": "string" },
+    { "name": "reason", "type": ["null", "string"], "default": null },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}
